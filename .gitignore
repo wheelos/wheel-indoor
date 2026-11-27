@@ -1,2 +1,5 @@
 # vcstool-managed source checkouts
 /src/
+/pkgs/
+/bazel-*
+/.bazelrc.user

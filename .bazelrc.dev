@@ -1,0 +1,11 @@
+# Import the development sources with: vcs import pkgs < wheelos.repos
+common:dev --registry=file://%workspace%/pkgs/bazel-central-registry
+common:dev --lockfile_mode=off
+common:dev --override_module=wheelos_core=%workspace%/pkgs/core
+common:dev --override_module=wheelos_common=%workspace%/pkgs/common
+common:dev --override_module=wheelos_msgs=%workspace%/pkgs/wheelos_msgs
+common:dev --override_module=wheelos_transform=%workspace%/pkgs/transform
+common:dev --override_module=hardware.build=%workspace%/pkgs/hardware/build
+common:dev --override_module=hardware.canbus=%workspace%/pkgs/hardware/canbus
+common:dev --override_module=hardware.lidar=%workspace%/pkgs/hardware/lidar
+common:dev --override_module=hardware.vehicle=%workspace%/pkgs/hardware/vehicle

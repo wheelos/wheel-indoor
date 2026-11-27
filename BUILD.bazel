@@ -1,0 +1,21 @@
+load("@core//runtime:product.bzl", "runtime_product")
+
+package(default_visibility = ["//visibility:public"])
+
+runtime_product(
+    name = "bringup",
+    modules = [
+        "@hardware.lidar//:module",
+        "@hardware.vehicle//:module",
+        "@wheelos_transform//modules/transform:module",
+    ],
+    package_file_name = "wheel_indoor_bringup.tar.gz",
+)
+
+sh_test(
+    name = "bringup_smoke_test",
+    size = "small",
+    srcs = ["tests/bringup_smoke_test.sh"],
+    args = ["$(rootpath :bringup)"],
+    data = [":bringup"],
+)

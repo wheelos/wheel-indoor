@@ -1,63 +1,72 @@
-# WheelOS workspace
+# Wheel Indoor
 
-This repository coordinates the Apollo-Lite checkout. Apollo-Lite manages its
-source libraries with vcstool, Bzlmod manages build dependencies, and Bazel
-builds inside `apollo-lite`. No Bazel module is defined in this root repository.
+Wheel Indoor is the product integration root for indoor autonomy. It is a peer
+of Apollo-Lite, not a dependency or a copy of it. Shared middleware, hardware
+and algorithms remain in their own repositories; this product selects their
+runtime modules, topology, configuration and deployment assets.
 
-| Repository | Workspace Path | Role |
-| --- | --- | --- |
-| [apollo-lite](https://github.com/wheelos/apollo-lite) | `src/apollo-lite` | Main repository |
-| [core](https://github.com/wheelos/core) | `src/apollo-lite/pkgs/core` | Middleware |
-| [wheelos_msgs](https://github.com/wheelos/wheelos_msgs) | `src/apollo-lite/pkgs/wheelos_msgs` | Message interfaces |
-| [common](https://github.com/wheelos/common) | `src/apollo-lite/pkgs/common` | Common library |
-| [map](https://github.com/wheelos/map) | `src/apollo-lite/pkgs/map` | Map library |
-| [bazel-central-registry](https://github.com/wheelos/bazel-central-registry) | `src/apollo-lite/pkgs/bazel-central-registry` | Development module registry |
+## Current product
 
-## Getting the Source Code
+The root `//:bringup` target uses Core's `runtime_product` to assemble LiDAR,
+vehicle and Transform modules. Related targets are `//:bringup_run`,
+`//:bringup_package` and `//:bringup_install`.
 
-After installing and configuring `vcstool`, import Apollo-Lite from this
-repository root:
+This is a **bringup skeleton, not an autonomous closed loop**. It has no
+default launch graph, selected sensors or vehicle, indoor localization,
+obstacle representation, routing, planning, control or safety supervision.
+No component is started by building or installing it. A physical deployment
+requires reviewed vehicle parameters, calibration, map, runtime configuration
+and a separately validated safety plan.
+
+## Development
+
+The repository root is the Bazel workspace. Install vcstool and Bazelisk,
+which selects the version in `.bazelversion`, then import the shared source
+repositories and development registry:
 
 ```bash
-vcs import src < wheelos.repos
-```
-
-Then import its source-library checkouts from `src/apollo-lite`:
-
-```bash
-cd src/apollo-lite
 vcs import pkgs < wheelos.repos
+bazel build --config=dev //:bringup
+bazel test --config=dev //:bringup_smoke_test
 ```
 
-Update the main repository and its library checkouts separately with
-`vcs pull src` and `cd src/apollo-lite && vcs pull pkgs`. Their revisions are
-selected by their respective manifests. External dependency versions and the
-Bazel version are managed by `src/apollo-lite/MODULE.bazel` and `.bazelversion`.
+`wheelos.repos` selects source checkouts in the ignored `pkgs/` directory;
+`MODULE.bazel` declares product dependencies; `.bazelrc.dev` maps module names
+to those checkouts. The source revisions are pinned to the current integration
+baseline; change and validate them together when upgrading. Existing checkouts
+must match the manifest, and local changes are not covered by the pins.
+`./scripts/build.sh` is a thin Bazel wrapper that builds
+`//:bringup` with `--config=dev` when called without arguments and passes
+explicit arguments through unchanged.
 
-## Building
+The default hardware settings do not select a LiDAR backend or vehicle. Set
+the relevant `@hardware.build//tools/hardware` flags for the actual deployment
+and supply reviewed sensor, CAN, vehicle and calibration configuration before
+creating a launch graph. Module-provided example DAGs and configurations are
+not approved defaults: explicitly starting one may activate hardware.
 
-After importing the source code, run the script to build the main repository's install target by default:
+Some runtime modules are not yet published with the required interface;
+development source overrides are therefore currently required. A release must
+use immutable source versions and a verified registry/lockfile, and must
+validate packaging separately; a successful source build is not release or
+vehicle acceptance.
 
-```bash
-./scripts/build.sh
-```
+## Product design
 
-You can also pass a Bazel target as an argument, for example:
+The root `BUILD.bazel` declares the product, while `MODULE.bazel` and
+`wheelos.repos` manage its dependencies. Add indoor topology and product
+defaults here only when their interfaces are ready. Keep site maps, vehicle
+parameters, sensor calibration and model artifacts as reviewed deployment
+inputs; do not copy shared drivers or algorithms into the product.
 
-```bash
-./scripts/build.sh @core//cyber/...
-```
+Next capabilities are indoor localization and its required sensor inputs,
+local obstacle/occupancy representation, route or explicit path, planning,
+control, vehicle feedback and an independent safety mechanism. Validate
+recorded data and simulation or hardware-in-the-loop, including stale data,
+localization loss, communication failures and safe stopping, before any
+approved low-speed vehicle operation.
 
-The build script invokes Bazel from `src/apollo-lite`. Its `.bazelrc.user`
-contains per-user settings. To build against the vcstool-managed source
-checkouts and local module registry, enable the development config:
-
-```bash
-./scripts/build.sh --config=dev @core//cyber/...
-```
-
-The `.bazelrc.dev` development config uses `pkgs/bazel-central-registry` and
-overrides published WheelOS modules with local checkouts relative to the
-Apollo-Lite workspace. The development registry supplies module metadata and
-source entries; Bzlmod still resolves and builds the dependency graph, while
-vcstool owns source checkout revisions.
+The [architecture](docs/architecture.md) defines how the product follows
+Core's runtime composition, channel and configuration contracts, alongside
+indoor closed-loop interfaces and safety boundaries. It separates requirements
+for future integrations from what the current product provides.

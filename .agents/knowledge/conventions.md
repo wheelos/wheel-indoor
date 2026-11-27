@@ -1,32 +1,17 @@
 # Conventions
 
-## When
-
-Read this when editing workspace configuration, documentation, or scripts.
-
 ## Rules / Facts
 
-- Keep the root limited to workspace coordination; add no duplicate Bazel
-  module, dependency installer, or project-specific development tooling here.
-- Keep repository URLs, checkout locations, and source revisions in the
-  appropriate `wheelos.repos`: root for Apollo-Lite, nested for its source
-  libraries.
-- Use vcstool to manage source checkouts under `pkgs/`; use Bzlmod and Bazel
-  to resolve and build dependencies. If a dependency module is missing from the
-  configured registry, add its registry metadata to the local
-  `pkgs/bazel-central-registry` before using a local module override.
-- Keep external dependency versions and module extensions in
-  `src/apollo-lite/MODULE.bazel`; use `src/apollo-lite/pkgs` as the sole source
-  checkout location for WheelOS libraries.
-- Enable local source overrides with `--config=dev`; keep user-specific options
-  in `.bazelrc.user` and shared development registry/override settings in
-  `.bazelrc.dev`.
-- When changing a checkout path or Bzlmod module name, update the manifest,
-  build wrapper, README, and this architecture guide together.
-- Keep `scripts/build.sh` a thin wrapper around Bazel and pass target arguments
+- Keep the product definition at the repository root until there are genuinely
+  distinct products; do not duplicate the repository name in a nested path.
+- Compose reusable runtime modules rather than copying capability
+  implementations. Add product topology and defaults only for validated
+  interfaces; keep site-specific inputs outside the product.
+- Keep source URLs and revisions in `wheelos.repos`, dependency versions in
+  `MODULE.bazel`, and optional local overrides in `.bazelrc.dev`.
+- Use `pkgs/` only for vcstool-managed source checkouts. Keep it untracked.
+- Keep `scripts/build.sh` a thin wrapper around Bazel and pass user arguments
   through unchanged.
-- Checkouts under `/src/` and `/src/apollo-lite/pkgs/` are managed by vcstool
-  and must remain untracked.
 
 ## Sources
 

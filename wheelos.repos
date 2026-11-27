@@ -1,5 +1,25 @@
 repositories:
-  apollo-lite:
+  bazel-central-registry:
     type: git
-    url: https://github.com/wheelos/apollo-lite.git
-    version: main
+    url: https://github.com/wheelos/bazel-central-registry.git
+    version: b24737e1234c724d2bd0f52f8d649df71d12fba4
+  core:
+    type: git
+    url: https://github.com/wheelos/core.git
+    version: 854e2b31ce13aa20f62898d670da979d8f4a8b0f
+  common:
+    type: git
+    url: https://github.com/wheelos/common.git
+    version: edc61f0b011c799c981abccc63f31310a2d75c33
+  wheelos_msgs:
+    type: git
+    url: https://github.com/wheelos/wheelos_msgs.git
+    version: 6b630e267d524b6617a2ed91fedcd960f06d4828
+  hardware:
+    type: git
+    url: https://github.com/wheelos/hardware.git
+    version: cf0447dba1cf4ba2fd51db2c367519820e92544e
+  transform:
+    type: git
+    url: https://github.com/wheelos/transform.git
+    version: 5b9b167a5f4ed40c1400750b6b98202c800d64ee

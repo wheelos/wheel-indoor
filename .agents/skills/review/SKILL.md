@@ -15,8 +15,8 @@ submission.
 - Inspect the complete diff and preserve unrelated pre-existing changes.
 - Verify that repository URLs, checkout paths, Bzlmod module names, and local
   overrides agree across the manifest, wrapper, and documentation.
-- Confirm this repository remains an orchestration workspace and does not
-  acquire duplicate dependency or build configuration.
+- Confirm this repository remains an independent product root and does not
+  duplicate shared capability implementations.
 - Report only reproducible issues, with file and line references.
 
 ## Sources
