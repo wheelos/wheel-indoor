@@ -5,9 +5,9 @@ package(default_visibility = ["//visibility:public"])
 runtime_product(
     name = "bringup",
     modules = [
-        "@hardware.lidar//:module",
-        "@hardware.vehicle//:module",
-        "@wheelos_transform//modules/transform:module",
+        "@hardware.lidar//:lidar",
+        "@hardware.vehicle//:vehicle",
+        "@wheelos_transform//modules/transform",
     ],
     package_file_name = "wheel_indoor_bringup.tar.gz",
 )

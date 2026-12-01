@@ -50,14 +50,14 @@ class ProductPackageTest(unittest.TestCase):
             runtime.mkdir()
             (runtime / "BUILD").write_text("")
             (runtime / "product.bzl").write_text(
-                "def runtime_product(name, modules, package_file_name):\n"
+                "def runtime_product(name, modules = [], package_file_name = None, **kwargs):\n"
                 "    native.filegroup(name = name, srcs = modules)\n"
             )
-            for directory in ("lidar", "vehicle"):
-                (root / directory / "BUILD").write_text('filegroup(name = "module")\n')
+            (root / "lidar/BUILD").write_text('filegroup(name = "lidar")\n')
+            (root / "vehicle/BUILD").write_text('filegroup(name = "vehicle")\n')
             transform = root / "transform/modules/transform"
             transform.mkdir(parents=True)
-            (transform / "BUILD").write_text('filegroup(name = "module")\n')
+            (transform / "BUILD").write_text('filegroup(name = "transform")\n')
 
             result = subprocess.run(
                 [
